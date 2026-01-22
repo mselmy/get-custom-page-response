@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerDialog"
+           constructor="CustomPageResponse"
+           version="0.0.2"
+           display-name-key="CustomPageResponse"
+           description-key="CustomPageResponse description"
+           control-type="standard">
+
+    <external-service-usage enabled="false">
+      <!--
+      UNCOMMENT TO ADD EXTERNAL DOMAINS
+      <domain></domain>
+      <domain></domain>
+      -->
+    </external-service-usage>
+
+    <!--
+      Input properties for the invisible bridge PCF.
+      These are intentionally minimal and generic.
+    -->
+
+    <!-- JSON payload built by Canvas and passed to the PCF -->
+    <property name="payloadJson"
+              display-name-key="PayloadJson_Display_Name"
+              description-key="PayloadJson_Description"
+              of-type="Multiple"
+              usage="input"
+              required="false" />
+
+    <!-- Number that Canvas increments to trigger sending -->
+    <property name="sendSignal"
+              display-name-key="SendSignal_Display_Name"
+              description-key="SendSignal_Description"
+              of-type="Whole.None"
+              usage="input"
+              required="false" />
+
+    <!-- Optional: explicit targetOrigin for postMessage (recommended for prod) -->
+    <property name="targetOrigin"
+              display-name-key="TargetOrigin_Display_Name"
+              description-key="TargetOrigin_Description"
+              of-type="SingleLine.Text"
+              usage="input"
+              required="false" />
+
+    <!-- Optional: toggle debug UI on/off -->
+    <property name="debug"
+              display-name-key="Debug_Display_Name"
+              description-key="Debug_Description"
+              of-type="TwoOptions"
+              usage="input"
+              required="false" />
+
+    <resources>
+      <code path="index.ts" order="1" />
+      <!--
+      <css path="css/CustomPageResponse.css" order="1" />
+      <resx path="strings/CustomPageResponse.1033.resx" version="1.0.0" />
+      -->
+    </resources>
+
+    <!--
+    <feature-usage>
+      <uses-feature name="Utility" required="true" />
+      <uses-feature name="WebAPI" required="true" />
+    </feature-usage>
+    -->
+
+  </control>
+</manifest>
