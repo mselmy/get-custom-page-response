@@ -1,7 +1,8 @@
 node_modules/
 out/
+obj/
+bin/
 *.log
 *.zip
 .DS_Store
 .vscode/
-EOF
