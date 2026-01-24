@@ -12,7 +12,10 @@ Your **single PCF control** (`PowerDialog`) is now a **bidirectional bridge**:
 
 - Model-driven app stores `customData` in **sessionStorage**
 - PCF reads on `init()` and exposes via **`receivedData` output property**
-- Canvas binds to `BridgeControl.receivedData` and parses JSON
+- Canvas uses `With()` to safely access data:
+  ```
+  With({ d: If(!IsBlank(BridgeControl.receivedData), ParseJSON(BridgeControl.receivedData), Blank()) }, ...)
+  ```
 
 ### 📤 OUTPUT (Custom Page → Model-driven)
 
@@ -48,7 +51,7 @@ Your **single PCF control** (`PowerDialog`) is now a **bidirectional bridge**:
 ### 1. Build & Test
 
 ```powershell
-cd "d:\My PCF\get-custom-page-response\pcf"
+cd "d:\My PCF\power-dialog\pcf"
 npm run build
 ```
 
@@ -103,8 +106,11 @@ PowerDialog.openDialog({
 ### Custom Page (Canvas)
 
 ```javascript
-// OnVisible: Read input
-Set(varInput, ParseJSON(BridgeControl.receivedData));
+// Read input using With() - use in labels, galleries, etc.
+With(
+  { d: If(!IsBlank(BridgeControl.receivedData), ParseJSON(BridgeControl.receivedData), Blank()) },
+  If(IsBlank(d), "Loading...", "You can select up to " & Text(d.maxItems) & " items")
+)
 
 // Submit: Send output
 Set(varPayload, { success: true, data: [...] });

@@ -140,7 +140,7 @@ targetOrigin: window.location.origin,  // ← Set to your environment URL
 ### Core Files (Must Include):
 
 ```
-get-custom-page-response/
+power-dialog/
 ├── pcf/
 │   ├── PowerDialog/
 │   │   ├── index.ts                    ✅ Clean & documented
@@ -151,7 +151,7 @@ get-custom-page-response/
 │   ├── package.json
 │   └── eslint.config.mjs
 ├── modeldriven/
-│   └── dialog-listener/
+│   └── lib/
 │       └── PowerDialog.js              ✅ Clean & documented with ⚠️ markers
 ├── README.md                           ✅ Complete
 ├── USAGE_EXAMPLES.md                   ✅ Complete

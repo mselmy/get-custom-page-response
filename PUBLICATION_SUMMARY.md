@@ -46,7 +46,10 @@ AFTER (This Solution):
 ### 3. **Custom Page** (Canvas App)
 
 - Binds to PCF control inputs/outputs
-- Reads input: `ParseJSON(BridgeControl.receivedData)`
+- Reads input using `With()`:
+  ```
+  With({ d: If(!IsBlank(BridgeControl.receivedData), ParseJSON(BridgeControl.receivedData), Blank()) }, ...)
+  ```
 - Sends output: Increment `varSendSignal`
 - Uses reactive formulas (no timers!)
 
@@ -55,7 +58,7 @@ AFTER (This Solution):
 ## 📦 **File Structure**
 
 ```
-get-custom-page-response/
+power-dialog/
 │
 ├── 📄 README.md                          # Main documentation
 ├── 📄 USAGE_EXAMPLES.md                  # Code examples
@@ -71,7 +74,7 @@ get-custom-page-response/
 │   └── package.json
 │
 └── modeldriven/                          # Model-driven Library
-    └── dialog-listener/
+    └── lib/
         └── PowerDialog.js                # Clean with ⚠️ customization markers
 ```
 
@@ -150,8 +153,17 @@ PowerDialog.openDialog({
 ### Custom Page (Canvas):
 
 ```javascript
-// OnVisible: Read input
-Set(varInput, ParseJSON(BridgeControl.receivedData));
+// Read input using With() - use in labels, galleries, etc.
+With(
+  {
+    d: If(
+      !IsBlank(BridgeControl.receivedData),
+      ParseJSON(BridgeControl.receivedData),
+      Blank()
+    ),
+  },
+  If(IsBlank(d), "Loading...", Text(d.orderId))
+);
 
 // Submit: Send output
 Set(varPayload, { success: true });
@@ -222,7 +234,7 @@ Before publishing, verify:
 ### GitHub (Recommended):
 
 ```
-Repository: github.com/mselmy/get-custom-page-response
+Repository: github.com/mselmy/power-dialog
 License: MIT
 Tags: pcf, powerapps, custom-pages, dataverse, model-driven
 ```

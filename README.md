@@ -27,7 +27,7 @@ A Custom Page dialog that:
 
 ### Option A: Use Pre-built Solution (Recommended)
 
-1. Download the managed solution from [**Releases**](https://github.com/mselmy/get-custom-page-response/releases)
+1. Download the managed solution from [**Releases**](https://github.com/mselmy/power-dialog/releases)
 2. Go to **Power Apps** → **Solutions** → **Import solution**
 3. Upload the `.zip` file
 4. Click **Next** → **Import**
@@ -38,8 +38,8 @@ A Custom Page dialog that:
 1. **Clone this repository:**
 
    ```powershell
-   git clone https://github.com/mselmy/get-custom-page-response.git
-   cd get-custom-page-response/pcf
+   git clone https://github.com/mselmy/power-dialog.git
+   cd power-dialog/pcf
    ```
 
 2. **Install dependencies:**
@@ -74,7 +74,7 @@ A Custom Page dialog that:
 
 1. **Copy the file:**
 
-   - Navigate to `modeldriven/dialog-listener/PowerDialog.js`
+   - Navigate to `modeldriven/lib/PowerDialog.js`
 
 2. **Create Web Resource:**
    - Go to **Power Apps** → **Solutions** → Open your solution
@@ -133,16 +133,6 @@ A Custom Page dialog that:
    // Initialize variables
    Set(varSendSignal, 0);
    Set(varPayload, {});
-
-   // Read incoming data from model-driven app
-   Set(
-     varInputData,
-     If(
-       !IsBlank(BridgeControl.receivedData),
-       ParseJSON(BridgeControl.receivedData),
-       Blank()
-     )
-   );
    ```
 
 5. **Configure PCF Control Properties:**
@@ -158,14 +148,35 @@ A Custom Page dialog that:
 
 5. **Use the received data:**
 
-   ```javascript
-   // Example: Show data in a label
-   Label1.Text = "Mode: " & varInputData.mode;
+   Use the `With()` function to safely access data from the model-driven app:
 
-   // Example: Filter gallery
-   Gallery1.Items = Filter(
-     Products,
-     (Category = varInputData.filters.category)
+   ```javascript
+   // Example: Show data in a label using With()
+   With(
+     {
+       d: If(
+         !IsBlank(BridgeControl.receivedData),
+         ParseJSON(BridgeControl.receivedData),
+         Blank()
+       ),
+     },
+     If(
+       IsBlank(d),
+       "Loading...",
+       "You can select up to " & Text(d.maxItems) & " items"
+     )
+   );
+
+   // Example: Filter gallery based on received data
+   With(
+     {
+       d: If(
+         !IsBlank(BridgeControl.receivedData),
+         ParseJSON(BridgeControl.receivedData),
+         Blank()
+       ),
+     },
+     If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
    );
    ```
 
@@ -368,9 +379,18 @@ If you don't need a ribbon button, call directly from form events:
 ### Custom Page doesn't receive data
 
 1. Check `BridgeControl.receivedData` property is bound
-2. Use this formula (not OnStart):
+2. Use `With()` for safe data access:
    ```javascript
-   Set(varInputData, ParseJSON(BridgeControl.receivedData));
+   With(
+     {
+       d: If(
+         !IsBlank(BridgeControl.receivedData),
+         ParseJSON(BridgeControl.receivedData),
+         Blank()
+       ),
+     },
+     If(IsBlank(d), "Loading...", Text(d.yourProperty))
+   );
    ```
 3. Enable debug mode: `BridgeControl.debug = true`
 
@@ -417,12 +437,24 @@ PowerDialog.openDialog({
 });
 ```
 
-**Custom Page (OnVisible):**
+**Custom Page (Use With() to access data):**
 
 ```javascript
-Set(varInputData, ParseJSON(BridgeControl.receivedData));
-Set(varAccountId, varInputData.accountId);
-Set(varMaxSelections, varInputData.maxSelections);
+// In a Label or other control
+With(
+  {
+    d: If(
+      !IsBlank(BridgeControl.receivedData),
+      ParseJSON(BridgeControl.receivedData),
+      Blank()
+    ),
+  },
+  If(
+    IsBlank(d),
+    "Loading...",
+    "Account: " & Text(d.accountId) & " - Max: " & Text(d.maxSelections)
+  )
+);
 ```
 
 **Custom Page (Submit Button):**
@@ -445,7 +477,7 @@ Set(varSendSignal, varSendSignal + 1);
 ## 📦 What's Included
 
 ```
-get-custom-page-response/
+power-dialog/
 ├── README.md                          # This file
 ├── DOCUMENTATION.md                   # Complete API reference
 ├── LICENSE                            # MIT License
@@ -458,7 +490,7 @@ get-custom-page-response/
 │   └── package.json
 │
 └── modeldriven/                       # Model-driven library
-    └── dialog-listener/
+    └── lib/
         └── PowerDialog.js             # JavaScript library
 ```
 

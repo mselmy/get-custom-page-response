@@ -45,7 +45,10 @@ This solution provides:
 
 3. **Custom Page** (Canvas App)
    - Your Canvas app with the PCF control added
-   - Reads input: `ParseJSON(BridgeControl.receivedData)`
+   - Reads input using `With()`:
+     ```
+     With({ d: If(!IsBlank(BridgeControl.receivedData), ParseJSON(BridgeControl.receivedData), Blank()) }, ...)
+     ```
    - Sends output: Increment `varSendSignal`
 
 ### Data Flow
@@ -67,7 +70,7 @@ This solution provides:
 ├─────────────────────────────────────────────────────────────────┤
 │ 6. PCF Control loads                                             │
 │ 7. Read sessionStorage → output to receivedData property         │
-│ 8. Canvas: Set(varData, ParseJSON(BridgeControl.receivedData))  │
+│ 8. Canvas: With({d: ParseJSON(BridgeControl.receivedData)}, ...) │
 │ 9. User interacts, makes selections                              │
 │ 10. Canvas: Set(varPayload, {...})                              │
 │ 11. Canvas: Set(varSendSignal, varSendSignal + 1)               │
@@ -192,23 +195,36 @@ Add the **PowerDialog** PCF control to your Custom Page. Configure these propert
 
 ### Canvas Formulas
 
-#### 1. Read Input Data (OnVisible or With() in component)
+#### 1. Read Input Data (Using With() for safe access)
 
 ```javascript
-// Store received data
-Set(
-  varInputData,
+// Use With() to safely access received data inline
+With(
+  {
+    d: If(
+      !IsBlank(BridgeControl.receivedData),
+      ParseJSON(BridgeControl.receivedData),
+      Blank()
+    ),
+  },
   If(
-    !IsBlank(BridgeControl.receivedData),
-    ParseJSON(BridgeControl.receivedData),
-    Blank()
+    IsBlank(d),
+    "Loading...",
+    "You can select up to " & Text(d.maxItems) & " items"
   )
 );
 
-// Access properties
-varInputData.mode;
-varInputData.filters.category;
-varInputData.maxItems;
+// Access nested properties safely
+With(
+  {
+    d: If(
+      !IsBlank(BridgeControl.receivedData),
+      ParseJSON(BridgeControl.receivedData),
+      Blank()
+    ),
+  },
+  If(!IsBlank(d), Text(d.filters.category), "No category")
+);
 ```
 
 #### 2. Send Response Back (Button OnSelect)
@@ -383,9 +399,18 @@ PowerDialog.openDialog({
 
 1. Verify PCF control is added to Custom Page
 2. Check `receivedData` property is bound to a variable
-3. Use reactive formula (not OnStart):
+3. Use `With()` for safe access:
    ```javascript
-   Set(varData, ParseJSON(BridgeControl.receivedData));
+   With(
+     {
+       d: If(
+         !IsBlank(BridgeControl.receivedData),
+         ParseJSON(BridgeControl.receivedData),
+         Blank()
+       ),
+     },
+     If(IsBlank(d), "Loading...", Text(d.yourProperty))
+   );
    ```
 4. Check browser console for errors
 5. Enable debug mode: `debug: true`
@@ -550,7 +575,7 @@ Shows:
 
 For issues, questions, or contributions:
 
-- **GitHub Issues:** [github.com/mselmy/get-custom-page-response](https://github.com/mselmy/get-custom-page-response)
+- **GitHub Issues:** [github.com/mselmy/power-dialog](https://github.com/mselmy/power-dialog)
 - **Discussions:** Use GitHub Discussions for questions
 
 ---
