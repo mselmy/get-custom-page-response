@@ -1,12 +1,12 @@
 /**
- * PowerDialog.CustomPageResponse - Model-driven App Listener
+ * PowerDialog - Model-driven App Library
  *
  * Opens Custom Page dialogs and enables bidirectional data exchange:
  * - Sends custom data to Custom Page via sessionStorage
  * - Receives response from Custom Page via postMessage
  *
  * Usage:
- *   PowerDialog.CustomPageResponse.openDialog({
+ *   PowerDialog.openDialog({
  *     customPageName: "your_custompage_logicalname",  // REQUIRED - Replace with your Custom Page logical name
  *     title: "Custom Page Dialog",                     // OPTIONAL - Dialog title
  *     customData: { ... },                            // OPTIONAL - Data to pass to Custom Page
@@ -25,7 +25,7 @@
  */
 
 var PowerDialog = PowerDialog || {};
-PowerDialog.CustomPageResponse = (function () {
+(function (PowerDialog) {
   "use strict";
 
   /**
@@ -90,7 +90,7 @@ PowerDialog.CustomPageResponse = (function () {
    * @returns {Object} Handle with dispose() method to cancel listening
    *
    * @example
-   * PowerDialog.CustomPageResponse.openDialog({
+   * PowerDialog.openDialog({
    *   customPageName: "contoso_productselector",
    *   customData: {
    *     orderId: "12345",
@@ -107,9 +107,7 @@ PowerDialog.CustomPageResponse = (function () {
    */
   function openDialog(options) {
     if (!options || !options.customPageName) {
-      throw new Error(
-        "customPageName is required in PowerDialog.CustomPageResponse.openDialog"
-      );
+      throw new Error("customPageName is required in PowerDialog.openDialog");
     }
 
     // Store custom data in sessionStorage for Custom Page PCF to read
@@ -193,7 +191,7 @@ PowerDialog.CustomPageResponse = (function () {
         }
 
         // Validate message schema
-        if (msg.source !== "PowerDialog.CustomPageResponse") return;
+        if (msg.source !== "PowerDialog") return;
         if (msg.type !== "CUSTOM_PAGE_RESPONSE") return;
 
         // Check version compatibility
@@ -305,7 +303,7 @@ PowerDialog.CustomPageResponse = (function () {
    *
    * @example in Ribbon Workbench:
    * Command Action: JavaScript Function
-   * Function Name: PowerDialog.CustomPageResponse.openDialogFromRibbon
+   * Function Name: PowerDialog.openDialogFromRibbon
    * Pass Execution Context: No
    * CRM Parameter: PrimaryControl
    * String Parameter 1: "contoso_productselector"  (your Custom Page logical name)
@@ -337,8 +335,6 @@ PowerDialog.CustomPageResponse = (function () {
   }
 
   // Public API
-  return {
-    openDialog: openDialog,
-    openDialogFromRibbon: openDialogFromRibbon,
-  };
-})();
+  PowerDialog.openDialog = openDialog;
+  PowerDialog.openDialogFromRibbon = openDialogFromRibbon;
+})(PowerDialog);

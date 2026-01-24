@@ -1,8 +1,8 @@
-# PowerDialog.CustomPageResponse - Complete Documentation
+# PowerDialog - Complete Documentation
 
 ## 📋 Overview
 
-**PowerDialog.CustomPageResponse** is a PCF control that enables **bidirectional data exchange** between Model-driven apps and Custom Pages (Canvas apps).
+**PowerDialog** is a PCF control that enables **bidirectional data exchange** between Model-driven apps and Custom Pages (Canvas apps).
 
 ### The Problem It Solves
 
@@ -29,7 +29,7 @@ This solution provides:
 
 ### Components
 
-1. **PCF Control** (`CustomPageResponse`)
+1. **PCF Control** (`PowerDialog`)
 
    - Invisible React-based PCF control
    - Placed on the Custom Page (Canvas app)
@@ -89,7 +89,7 @@ This solution provides:
 
 ## 📖 API Reference
 
-### PowerDialog.CustomPageResponse.openDialog(options)
+### PowerDialog.openDialog(options)
 
 Opens a Custom Page dialog with bidirectional data exchange.
 
@@ -123,7 +123,7 @@ Object with:
 #### Example
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_productselector",
   title: "Select Products",
 
@@ -144,7 +144,7 @@ PowerDialog.CustomPageResponse.openDialog({
 
 ---
 
-### PowerDialog.CustomPageResponse.openDialogFromRibbon(primaryControl, customPageName, customData, onResponse)
+### PowerDialog.openDialogFromRibbon(primaryControl, customPageName, customData, onResponse)
 
 Convenience wrapper for ribbon buttons.
 
@@ -161,7 +161,7 @@ Convenience wrapper for ribbon buttons.
 
 ```javascript
 // In Ribbon Workbench Command:
-// Function: PowerDialog.CustomPageResponse.openDialogFromRibbon
+// Function: PowerDialog.openDialogFromRibbon
 // Parameters:
 //   - CrmParameter: PrimaryControl
 //   - String: "contoso_productselector"
@@ -173,7 +173,7 @@ Convenience wrapper for ribbon buttons.
 
 ### PCF Control Properties
 
-Add the **CustomPageResponse** PCF control to your Custom Page. Configure these properties:
+Add the **PowerDialog** PCF control to your Custom Page. Configure these properties:
 
 #### Input Properties
 
@@ -262,7 +262,7 @@ targetOrigin: "*"; // ❌ DON'T DO THIS - Security risk!
 
 The library validates:
 
-- `event.data.source === "PowerDialog.CustomPageResponse"`
+- `event.data.source === "PowerDialog"`
 - `event.data.type === "CUSTOM_PAGE_RESPONSE"`
 - `event.data.version === "1.0.0"`
 
@@ -285,7 +285,7 @@ Prevents double-handling when multiple listener windows exist (iframe contexts).
 **Model-driven:**
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_contactpicker",
   customData: {
     accountId: recordId,
@@ -317,7 +317,7 @@ Set(varSendSignal, varSendSignal + 1);
 **Model-driven:**
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_bulkedit",
   customData: {
     recordIds: selectedRecords,
@@ -338,7 +338,7 @@ PowerDialog.CustomPageResponse.openDialog({
 **Model-driven:**
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_wizard",
   width: 70,
   height: 80,
@@ -358,7 +358,7 @@ PowerDialog.CustomPageResponse.openDialog({
 **Model-driven:**
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_advancedfilter",
   title: "Advanced Search",
   customData: {
@@ -484,7 +484,7 @@ PowerDialog.CustomPageResponse.openDialog({
 Use `correlationId` to track multiple dialogs:
 
 ```javascript
-var handle1 = PowerDialog.CustomPageResponse.openDialog({
+var handle1 = PowerDialog.openDialog({
   customPageName: "page1",
   correlationId: "dialog-1",
   onResponse: function (payload) {
@@ -492,7 +492,7 @@ var handle1 = PowerDialog.CustomPageResponse.openDialog({
   },
 });
 
-var handle2 = PowerDialog.CustomPageResponse.openDialog({
+var handle2 = PowerDialog.openDialog({
   customPageName: "page2",
   correlationId: "dialog-2",
   onResponse: function (payload) {
@@ -504,7 +504,7 @@ var handle2 = PowerDialog.CustomPageResponse.openDialog({
 ### Manual Cleanup
 
 ```javascript
-var handle = PowerDialog.CustomPageResponse.openDialog({
+var handle = PowerDialog.openDialog({
   customPageName: "mypage",
   onResponse: function (payload) {
     console.log(payload);

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
   <control namespace="PowerDialog"
-           constructor="CustomPageResponse"
-           version="0.0.4"
-           display-name-key="CustomPageResponse"
-           description-key="CustomPageResponse description"
+           constructor="PowerDialog"
+           version="0.0.5"
+           display-name-key="PowerDialog"
+           description-key="Bidirectional data exchange between Model-driven apps and Custom Pages"
            control-type="standard">
 
     <external-service-usage enabled="false">
@@ -68,8 +68,8 @@
     <resources>
       <code path="index.ts" order="1" />
       <!--
-      <css path="css/CustomPageResponse.css" order="1" />
-      <resx path="strings/CustomPageResponse.1033.resx" version="1.0.0" />
+      <css path="css/PowerDialog.css" order="1" />
+      <resx path="strings/PowerDialog.1033.resx" version="1.0.0" />
       -->
     </resources>
 

@@ -44,7 +44,7 @@ export const Bridge: React.FC<BridgeProps> = (props) => {
     }
 
     const message = {
-      source: "PowerDialog.CustomPageResponse",
+      source: "PowerDialog",
       type: "CUSTOM_PAGE_RESPONSE",
       version: "1.0.0",
       payload,
@@ -91,7 +91,7 @@ export const Bridge: React.FC<BridgeProps> = (props) => {
         boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
       },
     },
-    React.createElement("strong", null, "🔗 PowerDialog Bridge"),
+    React.createElement("strong", null, "🔗 PowerDialog"),
     React.createElement("br"),
     `Status: ${lastStatus}`
   );

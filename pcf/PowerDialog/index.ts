@@ -4,13 +4,13 @@ import { createRoot, Root } from "react-dom/client";
 import { Bridge } from "./Bridge";
 
 /**
- * PowerDialog.CustomPageResponse PCF Control
+ * PowerDialog PCF Control
  *
  * Bidirectional bridge for data exchange between Model-driven apps and Custom Pages:
  * - INBOUND: Reads data from sessionStorage (set by model-driven app) → outputs to Canvas
  * - OUTBOUND: Posts data from Canvas back to model-driven app via window.postMessage
  */
-export class CustomPageResponse
+export class PowerDialog
   implements ComponentFramework.StandardControl<IInputs, IOutputs>
 {
   private container!: HTMLDivElement;
@@ -67,10 +67,7 @@ export class CustomPageResponse
         }
       }
     } catch (error) {
-      console.warn(
-        "[CustomPageResponse] Could not read sessionStorage:",
-        error
-      );
+      console.warn("[PowerDialog] Could not read sessionStorage:", error);
     }
   }
 

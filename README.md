@@ -1,4 +1,4 @@
-# PowerDialog.CustomPageResponse
+# PowerDialog
 
 **Enable bidirectional data exchange between Model-driven apps and Custom Pages**
 Pass ANY custom data to Custom Pages and receive responses back - no platform limitations!
@@ -118,12 +118,12 @@ A Custom Page dialog that:
 
    - In your Custom Page, click **Insert** → **Get more components**
    - Go to **Code components** tab
-   - Search for `CustomPageResponse`
+   - Search for `PowerDialog`
    - Click **Import**
 
 3. **Add control to screen:**
 
-   - Click **Insert** → **Code component** → **CustomPageResponse**
+   - Click **Insert** → **Code component** → **PowerDialog**
    - Rename it to: `BridgeControl`
    - Position anywhere (it's invisible by default)
 
@@ -207,7 +207,7 @@ This web resource defines the function called from your ribbon button.
       * Open Product Selector Custom Page
       */
      function openProductSelector(primaryControl) {
-       PowerDialog.CustomPageResponse.openDialog({
+       PowerDialog.openDialog({
          formContext: primaryControl,
 
          // ✅ REQUIRED: Your Custom Page logical name
@@ -257,7 +257,7 @@ This web resource defines the function called from your ribbon button.
       * Example: Simple confirmation dialog
       */
      function openConfirmation(primaryControl) {
-       PowerDialog.CustomPageResponse.openDialog({
+       PowerDialog.openDialog({
          formContext: primaryControl,
          customPageName: "contoso_confirmation",
          width: 40,
@@ -405,7 +405,7 @@ For complete API reference, advanced scenarios, and detailed examples:
 **Model-driven (RibbonCommands.js):**
 
 ```javascript
-PowerDialog.CustomPageResponse.openDialog({
+PowerDialog.openDialog({
   customPageName: "contoso_productselector",
   customData: {
     accountId: recordId,
@@ -451,7 +451,7 @@ get-custom-page-response/
 ├── LICENSE                            # MIT License
 │
 ├── pcf/                               # PCF Control source
-│   ├── CustomPageResponse/
+│   ├── PowerDialog/
 │   │   ├── index.ts                   # PCF lifecycle
 │   │   ├── Bridge.ts                  # React component
 │   │   └── ControlManifest.Input.xml  # PCF manifest
