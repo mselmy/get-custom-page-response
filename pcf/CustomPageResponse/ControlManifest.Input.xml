@@ -2,7 +2,7 @@
 <manifest>
   <control namespace="PowerDialog"
            constructor="CustomPageResponse"
-           version="0.0.2"
+           version="0.0.3"
            display-name-key="CustomPageResponse"
            description-key="CustomPageResponse description"
            control-type="standard">
@@ -16,9 +16,12 @@
     </external-service-usage>
 
     <!--
-      Input properties for the invisible bridge PCF.
-      These are intentionally minimal and generic.
+      Bidirectional bridge PCF:
+      - INPUT: Canvas sends data back to model-driven app (payloadJson + sendSignal)
+      - OUTPUT: Model-driven app sends data to Canvas (receivedData)
     -->
+
+    <!-- ========== INPUT PROPERTIES (Canvas → Model-driven) ========== -->
 
     <!-- JSON payload built by Canvas and passed to the PCF -->
     <property name="payloadJson"
@@ -50,6 +53,16 @@
               description-key="Debug_Description"
               of-type="TwoOptions"
               usage="input"
+              required="false" />
+
+    <!-- ========== OUTPUT PROPERTIES (Model-driven → Canvas) ========== -->
+
+    <!-- Data received from model-driven app via sessionStorage -->
+    <property name="receivedData"
+              display-name-key="ReceivedData_Display_Name"
+              description-key="ReceivedData_Description"
+              of-type="Multiple"
+              usage="output"
               required="false" />
 
     <resources>
