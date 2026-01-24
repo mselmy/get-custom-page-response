@@ -8,9 +8,9 @@ All code has been reviewed, cleaned, and optimized for public consumption.
 
 ## 🔧 **What Users Need to Customize**
 
-### 1. **Model-driven Side** (`dialogListener.js`)
+### 1. **Model-driven Side** (`PowerDialog.js`)
 
-#### Location: Line 214
+#### Usage Example:
 
 ```javascript
 // ⚠️ REPLACE THIS with your Custom Page logical name
@@ -54,7 +54,7 @@ targetOrigin: window.location.origin,  // ← Set to your environment URL
 | ------------------------------ | ------------------------------------------------------------------------- |
 | ✅ `index.ts`                  | Removed verbose comments, simplified logic, added clear header            |
 | ✅ `Bridge.ts`                 | Cleaned up comments, streamlined error handling                           |
-| ✅ `dialogListener.js`         | Added JSDoc, highlighted customization points, removed redundant comments |
+| ✅ `PowerDialog.js`            | Added JSDoc, highlighted customization points, removed redundant comments |
 | ✅ `ControlManifest.Input.xml` | Version bumped to 1.0.0                                                   |
 
 ### Key Improvements:
@@ -87,14 +87,11 @@ targetOrigin: window.location.origin,  // ← Set to your environment URL
 
 ## 📚 **Documentation Status**
 
-| Document                     | Status | Description                                       |
-| ---------------------------- | ------ | ------------------------------------------------- |
-| ✅ README.md                 | Ready  | Complete architecture, API reference, quick start |
-| ✅ USAGE_EXAMPLES.md         | Ready  | End-to-end examples with code snippets            |
-| ✅ ARCHITECTURE_FLOW.md      | Ready  | Visual flow diagram (14 steps)                    |
-| ✅ IMPLEMENTATION_SUMMARY.md | Ready  | Technical details & what was built                |
-| ✅ QUICK_START.md            | Ready  | Fast onboarding guide                             |
-| ✅ CODE_REVIEW_CHECKLIST.md  | Ready  | Quality checklist for Obsidian                    |
+| Document            | Status | Description                                       |
+| ------------------- | ------ | ------------------------------------------------- |
+| ✅ README.md        | Ready  | Complete architecture, API reference, quick start |
+| ✅ DOCUMENTATION.md | Ready  | Detailed API and usage documentation              |
+| ✅ QUICK_START.md   | Ready  | Fast onboarding guide                             |
 
 ---
 
@@ -154,18 +151,10 @@ power-dialog/
 │   └── lib/
 │       └── PowerDialog.js              ✅ Clean & documented with ⚠️ markers
 ├── README.md                           ✅ Complete
-├── USAGE_EXAMPLES.md                   ✅ Complete
+├── DOCUMENTATION.md                    ✅ Complete
+├── QUICK_START.md                      ✅ Complete
 ├── LICENSE                             ⚠️ Add if missing
 └── .gitignore                          ⚠️ Verify
-```
-
-### Optional Files (Helpful):
-
-```
-├── ARCHITECTURE_FLOW.md
-├── IMPLEMENTATION_SUMMARY.md
-├── QUICK_START.md
-└── CODE_REVIEW_CHECKLIST.md
 ```
 
 ---
@@ -180,7 +169,7 @@ power-dialog/
    - See architecture diagram
    - Review quick start
 
-2. **Follow USAGE_EXAMPLES.md** (15 min)
+2. **Follow README.md examples** (15 min)
 
    - Copy model-driven code
    - Copy Canvas bindings
@@ -195,7 +184,7 @@ power-dialog/
 ### For Experienced Users:
 
 1. **Skim README.md** (2 min)
-2. **Copy code from USAGE_EXAMPLES.md** (5 min)
+2. **Copy code from README.md** (5 min)
 3. **Replace `customPageName`** (1 min)
 4. **Deploy & go** (10 min)
 
@@ -206,8 +195,8 @@ power-dialog/
 ### In Documentation (Already Included):
 
 1. ✅ **README.md** has prominent security section
-2. ✅ **USAGE_EXAMPLES.md** shows secure patterns
-3. ✅ **dialogListener.js** has `⚠️` marker for targetOrigin
+2. ✅ **DOCUMENTATION.md** shows secure patterns
+3. ✅ **PowerDialog.js** has `⚠️` marker for targetOrigin
 4. ✅ Default is `window.location.origin` (safe, not `"*"`)
 
 ### User Responsibilities:

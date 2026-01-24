@@ -61,8 +61,8 @@ AFTER (This Solution):
 power-dialog/
 │
 ├── 📄 README.md                          # Main documentation
-├── 📄 USAGE_EXAMPLES.md                  # Code examples
-├── 📄 PUBLICATION_READY.md               # This file
+├── 📄 DOCUMENTATION.md                   # Detailed API reference
+├── 📄 QUICK_START.md                     # Quick onboarding guide
 │
 ├── pcf/                                  # PCF Component
 │   ├── PowerDialog/
@@ -184,13 +184,11 @@ Set(varSendSignal, varSendSignal + 1);
 
 ## 📖 **Documentation Files**
 
-| File                 | Purpose                  | Audience          |
-| -------------------- | ------------------------ | ----------------- |
-| README.md            | Architecture, API, setup | All users         |
-| USAGE_EXAMPLES.md    | Code snippets, patterns  | Developers        |
-| ARCHITECTURE_FLOW.md | Visual diagram           | Technical users   |
-| QUICK_START.md       | Fast setup               | Experienced users |
-| PUBLICATION_READY.md | Pre-launch checklist     | Maintainers       |
+| File             | Purpose                  | Audience          |
+| ---------------- | ------------------------ | ----------------- |
+| README.md        | Architecture, API, setup | All users         |
+| DOCUMENTATION.md | Detailed API reference   | Developers        |
+| QUICK_START.md   | Fast setup               | Experienced users |
 
 ---
 

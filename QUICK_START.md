@@ -27,22 +27,20 @@ Your **single PCF control** (`PowerDialog`) is now a **bidirectional bridge**:
 
 ## 📂 Files Modified
 
-| File                           | Changes                                                          |
-| ------------------------------ | ---------------------------------------------------------------- |
-| ✅ `ControlManifest.Input.xml` | Added `receivedData` output property, v1.0.0, fixed localization |
-| ✅ `index.ts`                  | Added sessionStorage reading, output handling                    |
-| ✅ `Bridge.ts`                 | Security fix (origin), versioning, parse errors, cleanup         |
-| ✅ `dialogListener.js`         | customData support, deduplication, cached listeners, cleanup     |
+| File                           | Changes                                                      |
+| ------------------------------ | ------------------------------------------------------------ |
+| ✅ `ControlManifest.Input.xml` | Added `receivedData` output property, fixed localization     |
+| ✅ `index.ts`                  | Added sessionStorage reading, output handling                |
+| ✅ `Bridge.ts`                 | Security fix (origin), versioning, parse errors, cleanup     |
+| ✅ `PowerDialog.js`            | customData support, deduplication, cached listeners, cleanup |
 
-## 📚 Files Created
+## 📚 Files Included
 
-| File                           | Purpose                                   |
-| ------------------------------ | ----------------------------------------- |
-| ✅ `README.md`                 | Complete documentation with API reference |
-| ✅ `USAGE_EXAMPLES.md`         | End-to-end code examples                  |
-| ✅ `IMPLEMENTATION_SUMMARY.md` | What was built and why                    |
-| ✅ `ARCHITECTURE_FLOW.md`      | Visual flow diagram                       |
-| ✅ `CODE_REVIEW_CHECKLIST.md`  | Already existed (Obsidian checklist)      |
+| File                  | Purpose                                   |
+| --------------------- | ----------------------------------------- |
+| ✅ `README.md`        | Complete documentation with API reference |
+| ✅ `DOCUMENTATION.md` | Detailed API and usage documentation      |
+| ✅ `QUICK_START.md`   | This quick start guide                    |
 
 ---
 
@@ -51,36 +49,21 @@ Your **single PCF control** (`PowerDialog`) is now a **bidirectional bridge**:
 ### 1. Build & Test
 
 ```powershell
-cd "d:\My PCF\power-dialog\pcf"
+cd power-dialog/pcf
 npm run build
 ```
 
 ### 2. Review Documentation
 
-- Read **USAGE_EXAMPLES.md** for complete code samples
-- Check **ARCHITECTURE_FLOW.md** for visual understanding
-- Use **README.md** as API reference
+- Read **README.md** for setup instructions
+- Check **DOCUMENTATION.md** for complete API reference
 
-### 3. Update Checklist
-
-Open **CODE_REVIEW_CHECKLIST.md** in Obsidian and mark completed items:
-
-- ✅ H1 - Security: targetOrigin fixed
-- ✅ H2 - Deduplication fixed
-- ✅ H3 - Cleanup function added
-- ✅ M1 - Manifest localization fixed
-- ✅ M3 - Listener windows cached
-- ✅ M5 - Message versioning added
-- ✅ M6 - JSON parse errors handled
-- ✅ L5 - README created
-- ✅ L8 - Version bumped to 1.0.0
-
-### 4. Deploy & Test
+### 3. Deploy & Test
 
 1. Import solution to your environment
 2. Create a test Custom Page
 3. Add the PCF control
-4. Test with sample data (see USAGE_EXAMPLES.md)
+4. Test with sample data (see README.md)
 
 ---
 

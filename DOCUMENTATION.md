@@ -319,9 +319,17 @@ PowerDialog.openDialog({
 **Custom Page:**
 
 ```javascript
-// Read filters
-Set(varAccountId, varInputData.accountId);
-Set(varMaxSelections, varInputData.maxSelections);
+// Read filters using With()
+With(
+  {
+    d: If(
+      !IsBlank(BridgeControl.receivedData),
+      ParseJSON(BridgeControl.receivedData),
+      Blank()
+    ),
+  }
+  // Use d.accountId, d.maxSelections in your controls
+);
 
 // On submit
 Set(varPayload, { contacts: Gallery1.AllItems });

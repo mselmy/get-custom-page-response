@@ -158,14 +158,14 @@ A Custom Page dialog that:
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
          Blank()
-       )
+       ),
      },
      If(
        IsBlank(d),
        "Loading...",
        "You can select up to " & Text(d.maxItems) & " items"
      )
-   )
+   );
 
    // Example: Filter gallery based on received data
    With(
@@ -174,10 +174,10 @@ A Custom Page dialog that:
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
          Blank()
-       )
+       ),
      },
      If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
-   )
+   );
    ```
 
 6. **Create Submit Button:**
@@ -363,8 +363,8 @@ If you don't need a ribbon button, call directly from form events:
 ## 🧪 Testing Checklist
 
 - [ ] Custom Page opens when button clicked
-- [ ] Custom Page receives data (`varInputData` is populated)
-- [ ] Custom Page displays data correctly
+- [ ] Custom Page receives data (`BridgeControl.receivedData` is not blank)
+- [ ] Custom Page displays data correctly (using `With()` pattern)
 - [ ] Submit button triggers send
 - [ ] Model-driven app receives response
 - [ ] `onResponse` callback is called
