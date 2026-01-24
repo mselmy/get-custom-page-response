@@ -158,14 +158,14 @@ A Custom Page dialog that:
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
          Blank()
-       ),
+       )
      },
      If(
        IsBlank(d),
        "Loading...",
        "You can select up to " & Text(d.maxItems) & " items"
      )
-   );
+   )
 
    // Example: Filter gallery based on received data
    With(
@@ -174,10 +174,10 @@ A Custom Page dialog that:
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
          Blank()
-       ),
+       )
      },
      If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
-   );
+   )
    ```
 
 6. **Create Submit Button:**
