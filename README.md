@@ -1,104 +1,483 @@
-﻿# PowerDialog.CustomPageResponse
+# PowerDialog.CustomPageResponse
 
 **Enable bidirectional data exchange between Model-driven apps and Custom Pages**
-
 Pass ANY custom data to Custom Pages and receive responses back - no platform limitations!
 
 ---
 
-##  What This Does
+## 🚀 Quick Start
 
-Send **any JSON data** from Model-driven apps to Custom Pages, and receive **any data back** - bypassing platform limitations!
+### What You'll Build
+
+A Custom Page dialog that:
+
+- ✅ Receives custom data from Model-driven app (not just entityName/recordId)
+- ✅ Returns data back to Model-driven app
+- ✅ Secure, fast, no polling
+
+### Prerequisites
+
+- Power Apps environment
+- Model-driven app
+- Permission to create Custom Pages and PCF controls
+
+---
+
+## 📦 Step 1: Deploy the PCF Control
+
+### Option A: Use Pre-built Solution (Recommended)
+
+1. Download the managed solution from [**Releases**](https://github.com/mselmy/get-custom-page-response/releases)
+2. Go to **Power Apps** → **Solutions** → **Import solution**
+3. Upload the `.zip` file
+4. Click **Next** → **Import**
+5. ✅ Done! PCF is now in your environment
+
+### Option B: Build from Source
+
+1. **Clone this repository:**
+
+   ```powershell
+   git clone https://github.com/mselmy/get-custom-page-response.git
+   cd get-custom-page-response/pcf
+   ```
+
+2. **Install dependencies:**
+
+   ```powershell
+   npm install
+   ```
+
+3. **Build the PCF:**
+
+   ```powershell
+   npm run build
+   ```
+
+4. **Authenticate to your environment:**
+
+   ```powershell
+   pac auth create --url https://yourorg.crm.dynamics.com
+   ```
+
+5. **Push to your environment:**
+
+   ```powershell
+   pac pcf push --publisher-prefix contoso
+   ```
+
+6. ✅ PCF control is now deployed!
+
+---
+
+## 📄 Step 2: Add PowerDialog.js as Web Resource
+
+1. **Copy the file:**
+
+   - Navigate to `modeldriven/dialog-listener/PowerDialog.js`
+
+2. **Create Web Resource:**
+   - Go to **Power Apps** → **Solutions** → Open your solution
+   - Click **New** → **More** → **Web resource**
+3. **Configure:**
+   - **Name:** `contoso_PowerDialog.js` (use your publisher prefix)
+   - **Display Name:** `PowerDialog`
+   - **Type:** Script (JScript)
+   - **Upload File:** Select `PowerDialog.js`
+   - Click **Save** → **Publish**
+
+---
+
+## 📋 Step 3: Add Web Resource to Your Form
+
+1. **Open your Model-driven form:**
+
+   - Go to **Power Apps** → **Tables** → Select your table → **Forms**
+   - Open the form where you want the dialog
+
+2. **Add the library:**
+
+   - In form designer, click **Form Libraries**
+   - Click **Add library**
+   - Search for `contoso_PowerDialog.js`
+   - Click **Add**
+
+3. **Save and Publish the form**
+
+---
+
+## 🎨 Step 4: Create Your Custom Page
+
+1. **Create new Custom Page:**
+
+   - Go to **Power Apps** → **Create** → **Custom page**
+   - Choose template or blank
+   - Name it (e.g., `contoso_productselector`)
+
+2. **Add the PCF Control:**
+
+   - In your Custom Page, click **Insert** → **Get more components**
+   - Go to **Code components** tab
+   - Search for `CustomPageResponse`
+   - Click **Import**
+
+3. **Add control to screen:**
+
+   - Click **Insert** → **Code component** → **CustomPageResponse**
+   - Rename it to: `BridgeControl`
+   - Position anywhere (it's invisible by default)
+
+4. **Create variables in OnVisible:**
+
+   ```javascript
+   // Initialize variables
+   Set(varSendSignal, 0);
+   Set(varPayload, {});
+
+   // Read incoming data from model-driven app
+   Set(
+     varInputData,
+     If(
+       !IsBlank(BridgeControl.receivedData),
+       ParseJSON(BridgeControl.receivedData),
+       Blank()
+     )
+   );
+   ```
+
+5. **Configure PCF Control Properties:**
+
+   Click on `BridgeControl` → **Advanced** → Properties:
+
+| Property     | Value                                           |
+| ------------ | ----------------------------------------------- |
+| payloadJson  | `JSON(varPayload, JSONFormat.IgnoreBinaryData)` |
+| sendSignal   | `varSendSignal`                                 |
+| targetOrigin | _leave blank or set to your org URL_            |
+| debug        | `false`                                         |
+
+5. **Use the received data:**
+
+   ```javascript
+   // Example: Show data in a label
+   Label1.Text = "Mode: " & varInputData.mode;
+
+   // Example: Filter gallery
+   Gallery1.Items = Filter(
+     Products,
+     (Category = varInputData.filters.category)
+   );
+   ```
+
+6. **Create Submit Button:**
+
+   Add a button with **OnSelect:**
+
+   ```javascript
+   // Prepare response data
+   Set(varPayload, {
+     success: true,
+     selectedProducts: Gallery1.Selected,
+     totalCount: CountRows(Gallery1.Selected),
+   });
+
+   // Trigger send (this closes dialog and sends data back)
+   Set(varSendSignal, varSendSignal + 1);
+   ```
+
+7. **Save and Publish:**
+   - Click **Save**
+   - Click **Publish**
+   - ✅ Note the **logical name** (e.g., `contoso_productselector`)
+
+---
+
+## 🎯 Step 5: Create Ribbon Command Web Resource
+
+This web resource defines the function called from your ribbon button.
+
+1. **Create file:** `RibbonCommands.js`
+
+   ```javascript
+   // RibbonCommands.js - Ribbon button handlers
+
+   var MyCompany = MyCompany || {};
+   MyCompany.RibbonCommands = (function () {
+     /**
+      * Open Product Selector Custom Page
+      */
+     function openProductSelector(primaryControl) {
+       PowerDialog.CustomPageResponse.openDialog({
+         formContext: primaryControl,
+
+         // ✅ REQUIRED: Your Custom Page logical name
+         customPageName: "contoso_productselector",
+
+         // Optional: Dialog appearance
+         title: "Select Products",
+         width: 70,
+         height: 80,
+
+         // ✅ IMPORTANT: Pass custom data to Custom Page
+         customData: {
+           mode: "multiselect",
+           maxItems: 10,
+           filters: {
+             category: "Electronics",
+             status: "Active",
+           },
+           metadata: {
+             userId: Xrm.Utility.getGlobalContext().userSettings.userId,
+             timestamp: new Date().toISOString(),
+           },
+         },
+
+         // ✅ IMPORTANT: Handle response from Custom Page
+         onResponse: function (payload) {
+           console.log("Received from Custom Page:", payload);
+
+           if (payload.success) {
+             // Show success message
+             Xrm.Navigation.openAlertDialog({
+               text: payload.totalCount + " products selected!",
+               confirmButtonLabel: "OK",
+             }).then(function () {
+               // Refresh form
+               primaryControl.data.refresh();
+             });
+           }
+         },
+
+         // Security: validate origin
+         targetOrigin: window.location.origin,
+       });
+     }
+
+     /**
+      * Example: Simple confirmation dialog
+      */
+     function openConfirmation(primaryControl) {
+       PowerDialog.CustomPageResponse.openDialog({
+         formContext: primaryControl,
+         customPageName: "contoso_confirmation",
+         width: 40,
+         height: 30,
+         customData: {
+           message: "Are you sure you want to proceed?",
+           action: "delete",
+         },
+         onResponse: function (payload) {
+           if (payload.confirmed) {
+             // User confirmed - proceed with action
+             console.log("User confirmed action");
+           }
+         },
+       });
+     }
+
+     // Public API
+     return {
+       openProductSelector: openProductSelector,
+       openConfirmation: openConfirmation,
+     };
+   })();
+   ```
+
+2. **Upload as Web Resource:**
+   - Go to **Power Apps** → **Solutions** → Your solution
+   - Click **New** → **More** → **Web resource**
+   - **Name:** `contoso_RibbonCommands.js`
+   - **Display Name:** `Ribbon Commands`
+   - **Type:** Script (JScript)
+   - Upload `RibbonCommands.js`
+   - **Save** → **Publish**
+
+---
+
+## 🎛️ Step 6: Add Ribbon Button (Optional)
+
+### Option A: Using Ribbon Workbench
+
+1. Install [Ribbon Workbench](https://www.develop1.net/public/rwb/ribbonworkbench.aspx)
+2. Open your solution in Ribbon Workbench
+3. Select your entity (e.g., Account)
+4. Add a new button to the ribbon
+5. **Configure Command:**
+   - **Function Name:** `MyCompany.RibbonCommands.openProductSelector`
+   - **Library:** `contoso_PowerDialog.js`, `contoso_RibbonCommands.js`
+   - **Pass Execution Context:** No
+   - **CRM Parameter:** PrimaryControl
+6. Publish
+
+### Option B: Using Command Designer (Modern)
+
+1. Open your Model-driven app
+2. Click **...** → **Edit** → **Command bar**
+3. Select entity (e.g., Account)
+4. Click **+ New** → **Command**
+5. **Action:** Run JavaScript
+6. **Library:** `contoso_RibbonCommands.js`
+7. **Function Name:** `MyCompany.RibbonCommands.openProductSelector`
+8. Add parameter: `PrimaryControl`
+9. **Save** → **Publish**
+
+### Option C: Call from Form Script
+
+If you don't need a ribbon button, call directly from form events:
+
+1. **Add Form Libraries:**
+
+   - Form Properties → Events → Form Libraries
+   - Add: `contoso_PowerDialog.js`, `contoso_RibbonCommands.js`
+
+2. **Add Event Handler:**
+   - Go to **OnLoad** event (or any other event)
+   - Add handler: `MyCompany.RibbonCommands.openProductSelector`
+   - Check **Pass execution context**
+
+---
+
+## ✅ Step 7: Test It!
+
+1. **Open your Model-driven app**
+2. **Navigate to a record** (or list view if ribbon button)
+3. **Click your ribbon button** (or trigger your form event)
+4. **Custom Page should open** with data loaded
+5. **Interact and click Submit** in Custom Page
+6. **Check console** for received data: `console.log`
+7. ✅ **Success!** Data flows both ways
+
+---
+
+## 🧪 Testing Checklist
+
+- [ ] Custom Page opens when button clicked
+- [ ] Custom Page receives data (`varInputData` is populated)
+- [ ] Custom Page displays data correctly
+- [ ] Submit button triggers send
+- [ ] Model-driven app receives response
+- [ ] `onResponse` callback is called
+- [ ] Data is correct in callback
+- [ ] Dialog closes after submit
+- [ ] Console shows no errors
+
+---
+
+## 🐛 Troubleshooting
+
+### Custom Page doesn't receive data
+
+1. Check `BridgeControl.receivedData` property is bound
+2. Use this formula (not OnStart):
+   ```javascript
+   Set(varInputData, ParseJSON(BridgeControl.receivedData));
+   ```
+3. Enable debug mode: `BridgeControl.debug = true`
+
+### Model-driven doesn't receive response
+
+1. Verify `sendSignal` increments:
+   ```javascript
+   Set(varSendSignal, varSendSignal + 1);
+   ```
+2. Check `payloadJson` is bound to `JSON(varPayload)`
+3. Check browser console for origin errors
+
+### Dialog doesn't open
+
+1. Verify Custom Page logical name is correct
+2. Check Custom Page is published
+3. Verify user has permission to access Custom Page
+4. Check browser console for errors
+
+---
+
+## 📖 Full Documentation
+
+For complete API reference, advanced scenarios, and detailed examples:
+
+👉 **See [DOCUMENTATION.md](./DOCUMENTATION.md)**
+
+---
+
+## 🎯 Complete Example
+
+**Model-driven (RibbonCommands.js):**
 
 ```javascript
-// Model-driven app
 PowerDialog.CustomPageResponse.openDialog({
   customPageName: "contoso_productselector",
-  customData: { filters: {...}, maxItems: 10 },
-  onResponse: function(payload) {
-    console.log("Received:", payload);
-  }
+  customData: {
+    accountId: recordId,
+    maxSelections: 5,
+  },
+  onResponse: function (payload) {
+    console.log("Selected:", payload.products);
+  },
 });
+```
+
+**Custom Page (OnVisible):**
+
+```javascript
+Set(varInputData, ParseJSON(BridgeControl.receivedData));
+Set(varAccountId, varInputData.accountId);
+Set(varMaxSelections, varInputData.maxSelections);
+```
+
+**Custom Page (Submit Button):**
+
+```javascript
+Set(varPayload, {
+  products: Gallery1.Selected,
+  count: CountRows(Gallery1.Selected),
+});
+Set(varSendSignal, varSendSignal + 1);
+```
+
+**PCF Properties:**
+
+- payloadJson: `JSON(varPayload)`
+- sendSignal: `varSendSignal`
+
+---
+
+## 📦 What's Included
+
+```
+get-custom-page-response/
+├── README.md                          # This file
+├── DOCUMENTATION.md                   # Complete API reference
+├── LICENSE                            # MIT License
+│
+├── pcf/                               # PCF Control source
+│   ├── CustomPageResponse/
+│   │   ├── index.ts                   # PCF lifecycle
+│   │   ├── Bridge.ts                  # React component
+│   │   └── ControlManifest.Input.xml  # PCF manifest
+│   └── package.json
+│
+└── modeldriven/                       # Model-driven library
+    └── dialog-listener/
+        └── PowerDialog.js             # JavaScript library
 ```
 
 ---
 
-##  Complete Documentation
+## 🤝 Contributing
 
- **[See DOCUMENTATION.md for full step-by-step guide](./DOCUMENTATION.md)**
-
-Includes:
--  Complete installation steps
--  PCF deployment (managed solution or build from source)  
--  Web resource setup
--  Custom Page integration
--  Ribbon button configuration
--  Full API reference
--  Troubleshooting guide
+Contributions welcome! Please open an issue or pull request.
 
 ---
 
-##  Quick Overview
-
-### 7 Simple Steps:
-
-1. **Deploy PCF** - Import solution from Releases or build from source
-2. **Add PowerDialog.js** - Upload as web resource
-3. **Add to Form** - Include web resource in form libraries
-4. **Create Custom Page** - Add CustomPageResponse PCF control
-5. **Configure Canvas** - Bind properties and create formulas
-6. **Create Ribbon Command** - Upload RibbonCommands.js web resource
-7. **Test** - Click button and see data flow!
-
----
-
-##  Files Included
-
-| File | Purpose |
-|------|---------|
-| `README.md` | This file (quick overview) |
-| `DOCUMENTATION.md` | **Complete step-by-step guide** |
-| `PowerDialog.js` | JavaScript library for Model-driven apps |
-| `pcf/` | PCF control source code |
-| `modeldriven/dialog-listener/` | Original location of PowerDialog.js |
-
----
-
-##  Example Use Cases
-
--  Multi-select lookups with complex filters
--  Bulk record operations
--  Configuration wizards
--  Advanced search dialogs
--  Approval workflows
--  Data import/export interfaces
-
----
-
-##  Troubleshooting
-
-**Custom Page doesn't receive data?**
-- Use reactive formula: `Set(varData, ParseJSON(BridgeControl.receivedData))`
-- Don't use OnStart - use OnVisible or With()
-
-**Model-driven doesn't receive response?**
-- Increment sendSignal: `Set(varSendSignal, varSendSignal + 1)`
-- Check browser console for origin errors
-
-**See full troubleshooting guide in [DOCUMENTATION.md](./DOCUMENTATION.md)**
-
----
-
-##  Show Your Support
-
-If this helps you, please star the repo!
-
----
-
-##  License
+## 📄 License
 
 MIT License - See [LICENSE](./LICENSE) file
 
 ---
 
-**Built with  for the Power Platform Community**
+## ⭐ Show Your Support
+
+If this helps you, please star the repo!
+
+**Built with ❤️ for the Power Platform Community**
