@@ -2,7 +2,7 @@
 <manifest>
   <control namespace="PowerDialog"
            constructor="CustomPageResponse"
-           version="0.0.3"
+           version="0.0.4"
            display-name-key="CustomPageResponse"
            description-key="CustomPageResponse description"
            control-type="standard">

@@ -3,6 +3,13 @@ import * as React from "react";
 import { createRoot, Root } from "react-dom/client";
 import { Bridge } from "./Bridge";
 
+/**
+ * PowerDialog.CustomPageResponse PCF Control
+ *
+ * Bidirectional bridge for data exchange between Model-driven apps and Custom Pages:
+ * - INBOUND: Reads data from sessionStorage (set by model-driven app) → outputs to Canvas
+ * - OUTBOUND: Posts data from Canvas back to model-driven app via window.postMessage
+ */
 export class CustomPageResponse
   implements ComponentFramework.StandardControl<IInputs, IOutputs>
 {
@@ -10,8 +17,6 @@ export class CustomPageResponse
   private context!: ComponentFramework.Context<IInputs>;
   private root: Root | null = null;
   private notifyOutputChanged!: () => void;
-
-  // Store received data from sessionStorage (model-driven → canvas)
   private receivedData: string | undefined = undefined;
 
   public init(
@@ -24,10 +29,7 @@ export class CustomPageResponse
     this.container = container;
     this.notifyOutputChanged = notifyOutputChanged;
 
-    // Read data from sessionStorage (sent by model-driven app)
     this.loadDataFromSessionStorage();
-
-    // Create React 18 root
     this.root = createRoot(this.container as unknown as HTMLElement);
     this.renderControl();
   }
@@ -38,7 +40,6 @@ export class CustomPageResponse
   }
 
   public getOutputs(): IOutputs {
-    // Output received data to Canvas
     return {
       receivedData: this.receivedData,
     };
@@ -52,8 +53,8 @@ export class CustomPageResponse
   }
 
   /**
-   * Load custom data from sessionStorage that was set by the model-driven app
-   * before opening the Custom Page dialog.
+   * Reads custom data from sessionStorage that was set by the model-driven app.
+   * Data is stored with key "PowerDialog_CurrentKey" pointing to the actual data key.
    */
   private loadDataFromSessionStorage(): void {
     try {
@@ -61,42 +62,34 @@ export class CustomPageResponse
       if (storageKey) {
         const data = sessionStorage.getItem(storageKey);
         if (data) {
-          this.receivedData = data; // Store as JSON string
-          this.notifyOutputChanged(); // Notify Canvas that output is ready
+          this.receivedData = data;
+          this.notifyOutputChanged();
         }
       }
     } catch (error) {
-      // sessionStorage might be unavailable in some contexts (e.g., iframe restrictions)
       console.warn(
-        "[CustomPageResponse] Could not read from sessionStorage:",
+        "[CustomPageResponse] Could not read sessionStorage:",
         error
       );
     }
   }
 
   private renderControl(): void {
-    if (!this.root) {
-      return;
-    }
+    if (!this.root) return;
 
     const { parameters } = this.context;
+    const payloadJson = parameters.payloadJson?.raw ?? null;
+    const sendSignal = parameters.sendSignal?.raw ?? null;
+    const targetOrigin = parameters.targetOrigin?.raw ?? null;
+    const debug = parameters.debug?.raw ?? false;
 
-    // Read inputs safely (some may be undefined depending on manifest)
-    const payloadJson =
-      (parameters.payloadJson && parameters.payloadJson.raw) ?? null;
-    const sendSignal =
-      (parameters.sendSignal && parameters.sendSignal.raw) ?? null;
-    const targetOrigin =
-      (parameters.targetOrigin && parameters.targetOrigin.raw) ?? null;
-    const debug = (parameters.debug && parameters.debug.raw) ?? false; // TwoOptions -> boolean
-
-    const element = React.createElement(Bridge, {
-      payloadJson,
-      sendSignal,
-      targetOrigin,
-      debug,
-    });
-
-    this.root.render(element);
+    this.root.render(
+      React.createElement(Bridge, {
+        payloadJson,
+        sendSignal,
+        targetOrigin,
+        debug,
+      })
+    );
   }
 }

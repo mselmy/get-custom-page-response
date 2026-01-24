@@ -7,14 +7,18 @@ export interface BridgeProps {
   debug?: boolean | null;
 }
 
+/**
+ * Bridge Component - Handles postMessage communication from Canvas to Model-driven app
+ *
+ * Watches for changes to sendSignal and posts the payload to the parent window.
+ * Invisible by default; shows debug panel when debug=true.
+ */
 export const Bridge: React.FC<BridgeProps> = (props) => {
   const { payloadJson, sendSignal, targetOrigin, debug } = props;
-
   const lastSignalRef = React.useRef<number | null | undefined>(sendSignal);
   const [lastStatus, setLastStatus] = React.useState<string>("Idle");
 
   React.useEffect(() => {
-    // Ignore first render or unchanged signal
     if (sendSignal == null || sendSignal === lastSignalRef.current) {
       return;
     }
@@ -30,14 +34,10 @@ export const Bridge: React.FC<BridgeProps> = (props) => {
         try {
           payload = JSON.parse(trimmed);
         } catch (e) {
-          // keep as raw string if not valid JSON
           payload = payloadJson;
           parseError = true;
           if (debug) {
-            console.warn(
-              "[Bridge] JSON parse failed, sending as raw string:",
-              e
-            );
+            console.warn("[Bridge] JSON parse failed, sending as string:", e);
           }
         }
       }
@@ -51,10 +51,7 @@ export const Bridge: React.FC<BridgeProps> = (props) => {
       ...(parseError && debug ? { parseError: true } : {}),
     };
 
-    // Use parent (dialog host) if available, fallback to current window
     const targetWin = window.parent || window;
-
-    // SECURITY FIX: Default to same-origin instead of wildcard
     const safeOrigin =
       targetOrigin && targetOrigin.trim() !== ""
         ? targetOrigin
@@ -69,23 +66,16 @@ export const Bridge: React.FC<BridgeProps> = (props) => {
       }
     } catch (e) {
       if (debug) {
-        setLastStatus(`✗ Error sending message: ${e}`);
+        setLastStatus(`✗ Error: ${e}`);
         console.error("[Bridge] postMessage failed:", e);
       }
     }
-
-    // Cleanup function (best practice for effects)
-    return () => {
-      // No async operations to cancel in this effect, but included for future-proofing
-    };
   }, [sendSignal, payloadJson, targetOrigin, debug]);
 
-  // Invisible by default
   if (!debug) {
     return null;
   }
 
-  // Compact debug panel when debug = true
   return React.createElement(
     "div",
     {

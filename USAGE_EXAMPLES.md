@@ -319,6 +319,75 @@ Set(varSendSignal, varSendSignal + 1);
 
 ---
 
+## 🎨 Advanced: Custom Dialog Sizing and Positioning
+
+### Example 1: Small Centered Dialog
+
+```javascript
+PowerDialog.CustomPageResponse.openDialog({
+  customPageName: "contoso_quicknote",
+  title: "Quick Note",
+  width: 40, // 40% of screen width
+  height: 50, // 50% of screen height
+  position: 1, // 1 = center (default)
+  customData: { noteType: "quick" },
+  onResponse: function (payload) {
+    console.log("Note saved:", payload);
+  },
+});
+```
+
+### Example 2: Full-Width Side Panel
+
+```javascript
+PowerDialog.CustomPageResponse.openDialog({
+  customPageName: "contoso_inspector",
+  title: "Record Inspector",
+  width: 500, // Fixed width
+  widthUnit: "px", // Use pixels instead of percentage
+  height: 100, // Full height
+  heightUnit: "%",
+  position: 2, // 2 = side panel
+  customData: { recordId: recordId },
+  onResponse: function (payload) {
+    console.log("Inspection complete:", payload);
+  },
+});
+```
+
+### Example 3: Large Modal for Complex Forms
+
+```javascript
+PowerDialog.CustomPageResponse.openDialog({
+  customPageName: "contoso_bulkeditor",
+  title: "Bulk Edit Records",
+  width: 95, // Nearly full screen
+  height: 95,
+  target: 2, // 2 = dialog (default), 1 = new window
+  customData: {
+    recordIds: selectedRecords,
+    operation: "bulkUpdate",
+  },
+  onResponse: function (payload) {
+    // Refresh the grid after bulk operation
+    formContext.getControl("subgrid").refresh();
+  },
+});
+```
+
+### Navigation Options Reference
+
+| Option     | Type   | Default | Description                                        |
+| ---------- | ------ | ------- | -------------------------------------------------- |
+| width      | number | 80      | Dialog width value                                 |
+| widthUnit  | string | "%"     | Unit for width: "%" (percentage) or "px" (pixels)  |
+| height     | number | 80      | Dialog height value                                |
+| heightUnit | string | "%"     | Unit for height: "%" (percentage) or "px" (pixels) |
+| position   | number | 1       | 1 = center of screen, 2 = side panel               |
+| target     | number | 2       | 1 = open in new window, 2 = open as dialog (modal) |
+
+---
+
 ## 🔒 Security Best Practices
 
 ### 1. Always Set targetOrigin
