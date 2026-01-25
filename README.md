@@ -244,7 +244,8 @@ This web resource defines the function called from your ribbon button.
          },
 
          // ✅ IMPORTANT: Handle response from Custom Page
-         onResponse: function (payload) {
+         // The second parameter (context) includes formContext, entityName, recordId, customData, etc.
+         onResponse: function (payload, context) {
            console.log("Received from Custom Page:", payload);
 
            if (payload.success) {
@@ -253,8 +254,10 @@ This web resource defines the function called from your ribbon button.
                text: payload.totalCount + " products selected!",
                confirmButtonLabel: "OK",
              }).then(function () {
-               // Refresh form
-               primaryControl.data.refresh();
+               // Access formContext directly from context parameter - no closure needed!
+               if (context.formContext) {
+                 context.formContext.data.refresh();
+               }
              });
            }
          },
@@ -277,10 +280,14 @@ This web resource defines the function called from your ribbon button.
            message: "Are you sure you want to proceed?",
            action: "delete",
          },
-         onResponse: function (payload) {
+         onResponse: function (payload, context) {
            if (payload.confirmed) {
              // User confirmed - proceed with action
              console.log("User confirmed action");
+             // Use formContext from context parameter
+             if (context.formContext) {
+               context.formContext.data.refresh();
+             }
            }
          },
        });
@@ -426,13 +433,18 @@ For complete API reference, advanced scenarios, and detailed examples:
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "contoso_productselector",
   customData: {
     accountId: recordId,
     maxSelections: 5,
   },
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     console.log("Selected:", payload.products);
+    // Access formContext from context parameter
+    if (context.formContext) {
+      context.formContext.data.refresh();
+    }
   },
 });
 ```

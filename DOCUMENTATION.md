@@ -98,12 +98,12 @@ Opens a Custom Page dialog with bidirectional data exchange.
 
 #### Parameters
 
-| Parameter      | Type     | Required | Default       | Description                                      |
-| -------------- | -------- | -------- | ------------- | ------------------------------------------------ |
-| customPageName | string   | ✅ Yes   | -             | Custom Page logical name                         |
-| customData     | object   | No       | undefined     | Any JSON object to pass to Custom Page           |
-| onResponse     | function | No       | console.log   | Callback when Custom Page responds               |
-| targetOrigin   | string   | No       | (same origin) | Security: validate message origin                |
+| Parameter      | Type     | Required | Default       | Description                                                 |
+| -------------- | -------- | -------- | ------------- | ----------------------------------------------------------- |
+| customPageName | string   | ✅ Yes   | -             | Custom Page logical name                                    |
+| customData     | object   | No       | undefined     | Any JSON object to pass to Custom Page                      |
+| onResponse     | function | No       | console.log   | Callback: `function(payload, context) { }` (see below)      |
+| targetOrigin   | string   | No       | (same origin) | Security: validate message origin                           |
 | title          | string   | No       | "Custom Page" | Dialog title bar text                            |
 | formContext    | object   | No       | undefined     | Primary control to auto-fill entityName/recordId |
 | entityName     | string   | No       | (auto)        | Entity logical name to pass to Custom Page       |
@@ -123,10 +123,24 @@ Object with:
 - `dispose()` - Method to manually stop listening
 - `isDisposed` - Boolean indicating if already disposed
 
+#### onResponse Callback Context
+
+The second parameter passed to `onResponse` is a context object containing:
+
+| Property      | Type        | Description                                      |
+| ------------- | ----------- | ------------------------------------------------ |
+| formContext   | object/null | The form context (primaryControl) if provided    |
+| entityName    | string/null | The entity name passed or auto-detected          |
+| recordId      | string/null | The record ID passed or auto-detected            |
+| customData    | object/null | The original custom data sent to Custom Page     |
+| correlationId | string/null | The correlation ID if provided                   |
+| event         | MessageEvent| The raw postMessage event                        |
+
 #### Example
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: primaryControl, // Pass form context to receive it back in callback
   customPageName: "contoso_productselector",
   title: "Select Products",
 
@@ -138,9 +152,23 @@ PowerDialog.openDialog({
 
   targetOrigin: window.location.origin,
 
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     console.log("Selected products:", payload.products);
-    // Refresh form or update UI
+    
+    // Access formContext directly from context - no closure needed!
+    if (context.formContext) {
+      context.formContext.data.refresh();
+      
+      // Update a field based on response
+      context.formContext.getAttribute("description").setValue(
+        "Selected " + payload.products.length + " products"
+      );
+    }
+    
+    // Access other context properties
+    console.log("Entity:", context.entityName);
+    console.log("Record ID:", context.recordId);
+    console.log("Original data sent:", context.customData);
   },
 });
 ```
@@ -153,12 +181,14 @@ Convenience wrapper for ribbon buttons.
 
 #### Parameters
 
-| Parameter      | Type     | Required | Description                        |
-| -------------- | -------- | -------- | ---------------------------------- |
-| primaryControl | object   | ✅ Yes   | Form context from ribbon           |
-| customPageName | string   | ✅ Yes   | Custom Page logical name           |
-| customData     | object   | No       | Data to pass to Custom Page        |
-| onResponse     | function | No       | Callback when Custom Page responds |
+| Parameter      | Type     | Required | Description                                                |
+| -------------- | -------- | -------- | ---------------------------------------------------------- |
+| primaryControl | object   | ✅ Yes   | Form context from ribbon                                   |
+| customPageName | string   | ✅ Yes   | Custom Page logical name                                   |
+| customData     | object   | No       | Data to pass to Custom Page                                |
+| onResponse     | function | No       | Callback: `function(payload, context) { }` (see above)     |
+
+The `context` object in `onResponse` will include the `formContext` (same as `primaryControl`), allowing direct access without closures.
 
 #### Example (Ribbon Workbench)
 
@@ -302,16 +332,22 @@ Prevents double-handling when multiple listener windows exist (iframe contexts).
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "contoso_contactpicker",
   customData: {
     accountId: recordId,
     maxSelections: 10,
   },
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     // Associate selected contacts
     payload.contacts.forEach(function (contact) {
       // Create relationship record
     });
+    
+    // Refresh the form using formContext from context
+    if (context.formContext) {
+      context.formContext.data.refresh();
+    }
   },
 });
 ```
@@ -342,17 +378,20 @@ Set(varSendSignal, varSendSignal + 1);
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: formContext,
   customPageName: "contoso_bulkedit",
   customData: {
     recordIds: selectedRecords,
     entityName: "opportunity",
   },
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     Xrm.Navigation.openAlertDialog({
       text: payload.updatedCount + " records updated",
     });
-    // Refresh grid
-    formContext.getControl("grid").refresh();
+    // Refresh grid using formContext from context parameter
+    if (context.formContext) {
+      context.formContext.getControl("grid").refresh();
+    }
   },
 });
 ```
@@ -363,15 +402,20 @@ PowerDialog.openDialog({
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "contoso_wizard",
   width: 70,
   height: 80,
   customData: {
     currentSettings: getCurrentSettings(),
   },
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     if (payload.completed) {
       saveSettings(payload.settings);
+      // Refresh form after settings saved
+      if (context.formContext) {
+        context.formContext.data.refresh();
+      }
     }
   },
 });
@@ -383,14 +427,17 @@ PowerDialog.openDialog({
 
 ```javascript
 PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "contoso_advancedfilter",
   title: "Advanced Search",
   customData: {
     entityName: "account",
     availableFields: getFields(),
   },
-  onResponse: function (payload) {
+  onResponse: function (payload, context) {
     applyFilter(payload.filterXml);
+    // Access original customData from context
+    console.log("Filtered entity:", context.customData.entityName);
   },
 });
 ```
@@ -518,18 +565,22 @@ Use `correlationId` to track multiple dialogs:
 
 ```javascript
 var handle1 = PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "page1",
   correlationId: "dialog-1",
-  onResponse: function (payload) {
-    /* handle 1 */
+  onResponse: function (payload, context) {
+    // context.correlationId === "dialog-1"
+    console.log("Dialog 1 response:", payload);
   },
 });
 
 var handle2 = PowerDialog.openDialog({
+  formContext: primaryControl,
   customPageName: "page2",
   correlationId: "dialog-2",
-  onResponse: function (payload) {
-    /* handle 2 */
+  onResponse: function (payload, context) {
+    // context.correlationId === "dialog-2"
+    console.log("Dialog 2 response:", payload);
   },
 });
 ```

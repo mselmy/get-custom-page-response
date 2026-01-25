@@ -8,11 +8,12 @@
  * Usage:
  *   PowerDialog.openDialog({
  *     customPageName: "your_custompage_logicalname",  // REQUIRED - Replace with your Custom Page logical name
+ *     formContext: primaryControl,                    // OPTIONAL - Form context (returned in onResponse context)
  *     title: "Custom Page Dialog",                     // OPTIONAL - Dialog title
  *     customData: { ... },                            // OPTIONAL - Data to pass to Custom Page
- *     onResponse: function(payload) { ... }           // OPTIONAL - Callback when response received
+ *     onResponse: function(payload, context) { ... } // OPTIONAL - Callback with payload and context
+ *       // context includes: formContext, entityName, recordId, customData, correlationId, event
  *     targetOrigin: window.location.origin,           // RECOMMENDED - For security
- *     formContext: primaryControl,                    // OPTIONAL - Form context for entityName/recordId
  *     entityName: "account",                           // OPTIONAL - Override entity name
  *     recordId: "00000000-0000-0000-0000-000000000000", // OPTIONAL - Override record ID (GUID)
  *     width: 80,                                     // OPTIONAL - Dialog width value
@@ -79,7 +80,13 @@ var PowerDialog = PowerDialog || {};
    * @param {Object} [options.customData] - **Custom data to pass to Custom Page** (any JSON object)
    * @param {string} [options.correlationId] - Unique ID for multi-dialog scenarios
    * @param {string} [options.targetOrigin] - **RECOMMENDED** Origin for security (e.g., window.location.origin)
-   * @param {Function} [options.onResponse] - Callback when Custom Page responds: function(payload, meta) { }
+   * @param {Function} [options.onResponse] - Callback when Custom Page responds: function(payload, context) { }
+   * @param {Object} [options.onResponse.context.formContext] - The form context if provided
+   * @param {string} [options.onResponse.context.entityName] - The entity name
+   * @param {string} [options.onResponse.context.recordId] - The record ID
+   * @param {Object} [options.onResponse.context.customData] - The original custom data sent
+   * @param {string} [options.onResponse.context.correlationId] - The correlation ID
+   * @param {MessageEvent} [options.onResponse.context.event] - The raw postMessage event
    * @param {number} [options.width=80] - Dialog width value (default: 80)
    * @param {string} [options.widthUnit="%"] - Dialog width unit: "%" or "px" (default: "%")
    * @param {number} [options.height=80] - Dialog height value (default: 80)
@@ -91,6 +98,7 @@ var PowerDialog = PowerDialog || {};
    *
    * @example
    * PowerDialog.openDialog({
+   *   formContext: primaryControl,
    *   customPageName: "contoso_productselector",
    *   customData: {
    *     orderId: "12345",
@@ -100,8 +108,12 @@ var PowerDialog = PowerDialog || {};
    *   width: 60,
    *   height: 70,
    *   position: 1,
-   *   onResponse: function(payload) {
+   *   onResponse: function(payload, context) {
    *     console.log("Received:", payload);
+   *     // Access form context directly from callback
+   *     if (context.formContext) {
+   *       context.formContext.data.refresh();
+   *     }
    *   }
    * });
    */
@@ -223,10 +235,18 @@ var PowerDialog = PowerDialog || {};
           }
         }
 
-        // Invoke user callback
+        // Invoke user callback with enhanced context
         if (typeof options.onResponse === "function") {
           try {
-            options.onResponse(payload, { event: event });
+            var responseContext = {
+              formContext: options.formContext || null,
+              entityName: entityName || null,
+              recordId: recordId || null,
+              customData: options.customData || null,
+              correlationId: options.correlationId || null,
+              event: event
+            };
+            options.onResponse(payload, responseContext);
           } catch (cbError) {
             console.error("[PowerDialog] onResponse callback threw:", cbError);
           }
@@ -299,7 +319,8 @@ var PowerDialog = PowerDialog || {};
    * @param {Object} primaryControl - Form context passed from ribbon
    * @param {string} customPageName - **REQUIRED** Logical name of your Custom Page
    * @param {Object} [customData] - Optional data to pass to Custom Page
-   * @param {Function} [onResponse] - Optional callback when Custom Page responds
+   * @param {Function} [onResponse] - Optional callback: function(payload, context) { }
+   *   context includes: formContext, entityName, recordId, customData, correlationId, event
    *
    * @example in Ribbon Workbench:
    * Command Action: JavaScript Function
@@ -328,8 +349,9 @@ var PowerDialog = PowerDialog || {};
       targetOrigin: window.location.origin,
       onResponse:
         onResponse ||
-        function (payload) {
+        function (payload, context) {
           console.log("[PowerDialog] Received:", payload);
+          console.log("[PowerDialog] Context:", context);
         },
     });
   }
