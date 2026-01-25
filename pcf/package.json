@@ -1,7 +1,24 @@
 {
-  "name": "pcf-project",
+  "name": "power-dialog",
   "version": "1.0.0",
-  "description": "Project containing your PowerApps Component Framework (PCF) control.",
+  "description": "Bidirectional data exchange between Model-driven apps and Custom Pages. Pass ANY custom data to Custom Pages and receive responses back.",
+  "author": "Mohamed Selmy",
+  "license": "MIT",
+  "homepage": "https://github.com/mselmy/power-dialog",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mselmy/power-dialog.git"
+  },
+  "keywords": [
+    "pcf",
+    "power-apps",
+    "power-platform",
+    "model-driven",
+    "custom-page",
+    "dataverse",
+    "dynamics-365",
+    "response"
+  ],
   "scripts": {
     "build": "pcf-scripts build",
     "clean": "pcf-scripts clean",

@@ -73,7 +73,6 @@ A Custom Page dialog that:
 ## 📄 Step 2: Add PowerDialog.js as Web Resource
 
 1. **Copy the file:**
-
    - Navigate to `modeldriven/lib/PowerDialog.js`
 
 2. **Create Web Resource:**
@@ -91,12 +90,10 @@ A Custom Page dialog that:
 ## 📋 Step 3: Add Web Resource to Your Form
 
 1. **Open your Model-driven form:**
-
    - Go to **Power Apps** → **Tables** → Select your table → **Forms**
    - Open the form where you want the dialog
 
 2. **Add the library:**
-
    - In form designer, click **Form Libraries**
    - Click **Add library**
    - Search for `contoso_PowerDialog.js`
@@ -109,20 +106,17 @@ A Custom Page dialog that:
 ## 🎨 Step 4: Create Your Custom Page
 
 1. **Create new Custom Page:**
-
    - Go to **Power Apps** → **Create** → **Custom page**
    - Choose template or blank
    - Name it (e.g., `contoso_productselector`)
 
 2. **Add the PCF Control:**
-
    - In your Custom Page, click **Insert** → **Get more components**
    - Go to **Code components** tab
    - Search for `PowerDialog`
    - Click **Import**
 
 3. **Add control to screen:**
-
    - Click **Insert** → **Code component** → **PowerDialog**
    - Rename it to: `BridgeControl`
    - Position anywhere (it's invisible by default)
@@ -157,30 +151,32 @@ A Custom Page dialog that:
        d: If(
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
-         Blank()
-       )
+         Blank(),
+       ),
      },
      If(
        IsBlank(d),
        "Loading...",
-       "You can select up to " & Text(d.maxItems) & " items"
-     )
-   )
-  ```
-    Or use it in galleries, forms, etc.:
-   ```javascript
-   // Example: Filter gallery based on received data
-   With(
-     {
-       d: If(
-         !IsBlank(BridgeControl.receivedData),
-         ParseJSON(BridgeControl.receivedData),
-         Blank()
-       )
-     },
-     If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
-   )
+       "You can select up to " & Text(d.maxItems) & " items",
+     ),
+   );
    ```
+
+````
+  Or use it in galleries, forms, etc.:
+ ```javascript
+ // Example: Filter gallery based on received data
+ With(
+   {
+     d: If(
+       !IsBlank(BridgeControl.receivedData),
+       ParseJSON(BridgeControl.receivedData),
+       Blank()
+     )
+   },
+   If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
+ )
+````
 
 6. **Create Submit Button:**
 
@@ -210,13 +206,11 @@ A Custom Page dialog that:
 > ⚠️ **Important:** Custom Pages must be added to your Model-driven app before they can be opened via `Xrm.Navigation.navigateTo()`. Without this step, you'll get an error when trying to open the dialog.
 
 1. **Open your Model-driven app in edit mode:**
-
    - Go to **Power Apps** → **Apps**
    - Find your Model-driven app
    - Click **...** → **Edit**
 
 2. **Add the Custom Page:**
-
    - In the app designer, click **+ Add page** (in the left navigation pane)
    - Select **Custom page**
    - Choose **Use an existing custom page**
@@ -226,7 +220,6 @@ A Custom Page dialog that:
 3. **Optional - Hide from navigation:**
 
    If you only want to open this page as a dialog (not from the sitemap):
-
    - In the left pane, hover over the Custom Page
    - Click **...** → **Remove from navigation**
 
@@ -379,7 +372,6 @@ This web resource defines the function called from your ribbon button.
 If you don't need a ribbon button, call directly from form events:
 
 1. **Add Form Libraries:**
-
    - Form Properties → Events → Form Libraries
    - Add: `contoso_PowerDialog.js`, `contoso_RibbonCommands.js`
 
@@ -428,10 +420,10 @@ If you don't need a ribbon button, call directly from form events:
        d: If(
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
-         Blank()
+         Blank(),
        ),
      },
-     If(IsBlank(d), "Loading...", Text(d.yourProperty))
+     If(IsBlank(d), "Loading...", Text(d.yourProperty)),
    );
    ```
 3. Enable debug mode: `BridgeControl.debug = true`
@@ -462,62 +454,160 @@ For complete API reference, advanced scenarios, and detailed examples:
 
 ---
 
-## 🎯 Complete Example
+## 🎯 Complete Example: Form Field to Custom Page Round-Trip
 
-**Model-driven (RibbonCommands.js):**
+This example demonstrates passing form field data to a Custom Page, performing dynamic calculations, and storing the result back in another form field.
+
+**Scenario:** User clicks a button on an Account form to calculate a discount. The Custom Page receives the account's annual revenue, calculates a dynamic discount based on business rules, and returns it to be stored in a custom discount field.
+
+---
+
+### Step 1: Model-driven App (RibbonCommands.js)
 
 ```javascript
-PowerDialog.openDialog({
-  formContext: primaryControl,
-  customPageName: "contoso_productselector",
-  customData: {
-    accountId: recordId,
-    maxSelections: 5,
-  },
-  onResponse: function (payload, context) {
-    console.log("Selected:", payload.products);
-    // Access formContext from context parameter
-    if (context.formContext) {
-      context.formContext.data.refresh();
-    }
-  },
-});
+function calculateDiscount(primaryControl) {
+  var formContext = primaryControl;
+
+  // Read form field values to pass to Custom Page
+  var annualRevenue = formContext.getAttribute("revenue").getValue() || 0;
+  var accountName = formContext.getAttribute("name").getValue() || "";
+  var industryCode = formContext.getAttribute("industrycode").getValue();
+
+  PowerDialog.openDialog({
+    formContext: formContext,
+    customPageName: "contoso_discountcalculator",
+    title: "Calculate Discount",
+    width: 50,
+    height: 40,
+
+    // Pass form field data to Custom Page
+    customData: {
+      accountName: accountName,
+      annualRevenue: annualRevenue,
+      industryCode: industryCode,
+      currentDate: new Date().toISOString(),
+    },
+
+    onResponse: function (payload, context) {
+      if (payload.success && context.formContext) {
+        // Store the calculated discount in a form field
+        context.formContext
+          .getAttribute("new_calculateddiscount")
+          .setValue(payload.discountPercentage);
+
+        // Optionally set a notes field with calculation details
+        context.formContext
+          .getAttribute("description")
+          .setValue(
+            "Discount calculated: " +
+              payload.discountPercentage +
+              "% - " +
+              payload.reason,
+          );
+
+        // Save the form
+        context.formContext.data.save();
+      }
+    },
+
+    targetOrigin: window.location.origin,
+  });
+}
 ```
 
-**Custom Page (Use With() to access data):**
+---
+
+### Step 2: Custom Page (Canvas App)
+
+**Screen OnVisible:**
 
 ```javascript
-// In a Label or other control
+// Initialize variables
+Set(varSendSignal, 0);
+Set(varPayload, {});
+```
+
+**Label to display received data:**
+
+```javascript
 With(
   {
     d: If(
       !IsBlank(BridgeControl.receivedData),
       ParseJSON(BridgeControl.receivedData),
-      Blank()
+      Blank(),
     ),
   },
   If(
     IsBlank(d),
     "Loading...",
-    "Account: " & Text(d.accountId) & " - Max: " & Text(d.maxSelections)
-  )
+    "Account: " &
+      Text(d.accountName) &
+      Char(10) &
+      "Annual Revenue: " &
+      Text(d.annualRevenue, "$#,##0"),
+  ),
 );
 ```
 
-**Custom Page (Submit Button):**
+**Calculate Button OnSelect:**
 
 ```javascript
+// Get the received data
+Set(varReceivedData, ParseJSON(BridgeControl.receivedData));
+
+// Perform dynamic discount calculation based on business rules
+Set(
+  varDiscountPercentage,
+  If(
+    Value(varReceivedData.annualRevenue) >= 1000000,
+    15,
+    Value(varReceivedData.annualRevenue) >= 500000,
+    10,
+    Value(varReceivedData.annualRevenue) >= 100000,
+    5,
+    2,
+  ),
+);
+
+// Prepare response payload with calculated data
 Set(varPayload, {
-  products: Gallery1.Selected,
-  count: CountRows(Gallery1.Selected),
+  success: true,
+  discountPercentage: varDiscountPercentage,
+  reason:
+    "Based on annual revenue of " &
+    Text(varReceivedData.annualRevenue, "$#,##0"),
+  calculatedAt: Now(),
 });
+
+// Send response back to Model-driven app (dialog closes automatically)
 Set(varSendSignal, varSendSignal + 1);
 ```
 
-**PCF Properties:**
+---
 
-- payloadJson: `JSON(varPayload)`
-- sendSignal: `varSendSignal`
+### Step 3: PCF Control Properties
+
+Configure `BridgeControl` properties:
+
+| Property     | Value                                           |
+| ------------ | ----------------------------------------------- |
+| payloadJson  | `JSON(varPayload, JSONFormat.IgnoreBinaryData)` |
+| sendSignal   | `varSendSignal`                                 |
+| targetOrigin | _leave blank or set to your org URL_            |
+| debug        | `false`                                         |
+
+---
+
+### Result
+
+1. User opens an Account record and clicks "Calculate Discount" button
+2. Custom Page opens with account name, revenue, and industry data pre-loaded
+3. User clicks "Calculate" button in Custom Page
+4. Business logic determines the discount percentage dynamically
+5. Response is sent back to Model-driven app
+6. The `new_calculateddiscount` field is automatically populated
+7. Form saves with the new calculated value
 
 ---
 
