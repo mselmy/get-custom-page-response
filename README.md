@@ -203,7 +203,40 @@ A Custom Page dialog that:
 
 ---
 
-## 🎯 Step 5: Create Ribbon Command Web Resource
+## 🔗 Step 5: Add Custom Page to Model-driven App
+
+> ⚠️ **Important:** Custom Pages must be added to your Model-driven app before they can be opened via `Xrm.Navigation.navigateTo()`. Without this step, you'll get an error when trying to open the dialog.
+
+1. **Open your Model-driven app in edit mode:**
+
+   - Go to **Power Apps** → **Apps**
+   - Find your Model-driven app
+   - Click **...** → **Edit**
+
+2. **Add the Custom Page:**
+
+   - In the app designer, click **+ Add page** (in the left navigation pane)
+   - Select **Custom page**
+   - Choose **Use an existing custom page**
+   - Select your Custom Page (e.g., `contoso_productselector`)
+   - Click **Add**
+
+3. **Optional - Hide from navigation:**
+
+   If you only want to open this page as a dialog (not from the sitemap):
+
+   - In the left pane, hover over the Custom Page
+   - Click **...** → **Remove from navigation**
+
+   > 💡 This keeps the page accessible via code but removes it from the app's navigation menu.
+
+4. **Save and Publish:**
+   - Click **Save**
+   - Click **Publish**
+
+---
+
+## 🎯 Step 6: Create Ribbon Command Web Resource
 
 This web resource defines the function called from your ribbon button.
 
@@ -312,7 +345,7 @@ This web resource defines the function called from your ribbon button.
 
 ---
 
-## 🎛️ Step 6: Add Ribbon Button (Optional)
+## 🎛️ Step 7: Add Ribbon Button (Optional)
 
 ### Option A: Using Ribbon Workbench
 
@@ -355,7 +388,7 @@ If you don't need a ribbon button, call directly from form events:
 
 ---
 
-## ✅ Step 7: Test It!
+## ✅ Step 8: Test It!
 
 1. **Open your Model-driven app**
 2. **Navigate to a record** (or list view if ribbon button)
