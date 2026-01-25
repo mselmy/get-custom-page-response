@@ -2,7 +2,7 @@
 <manifest>
   <control namespace="PowerDialog"
            constructor="PowerDialog"
-           version="0.0.5"
+           version="1.0.0"
            display-name-key="PowerDialog"
            description-key="Bidirectional data exchange between Model-driven apps and Custom Pages"
            control-type="standard">

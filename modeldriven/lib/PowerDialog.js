@@ -210,7 +210,7 @@ var PowerDialog = PowerDialog || {};
         if (msg.version && msg.version !== "1.0.0") {
           console.warn(
             "[PowerDialog] Message version mismatch. Expected 1.0.0, got",
-            msg.version
+            msg.version,
           );
         }
 
@@ -244,7 +244,7 @@ var PowerDialog = PowerDialog || {};
               recordId: recordId || null,
               customData: options.customData || null,
               correlationId: options.correlationId || null,
-              event: event
+              event: event,
             };
             options.onResponse(payload, responseContext);
           } catch (cbError) {
@@ -298,7 +298,7 @@ var PowerDialog = PowerDialog || {};
         function (error) {
           cleanup();
           console.error("[PowerDialog] navigateTo failed:", error);
-        }
+        },
       );
     } catch (err) {
       cleanup();
@@ -313,50 +313,6 @@ var PowerDialog = PowerDialog || {};
     };
   }
 
-  /**
-   * Convenience wrapper for ribbon button usage - pass your customPageName.
-   *
-   * @param {Object} primaryControl - Form context passed from ribbon
-   * @param {string} customPageName - **REQUIRED** Logical name of your Custom Page
-   * @param {Object} [customData] - Optional data to pass to Custom Page
-   * @param {Function} [onResponse] - Optional callback: function(payload, context) { }
-   *   context includes: formContext, entityName, recordId, customData, correlationId, event
-   *
-   * @example in Ribbon Workbench:
-   * Command Action: JavaScript Function
-   * Function Name: PowerDialog.openDialogFromRibbon
-   * Pass Execution Context: No
-   * CRM Parameter: PrimaryControl
-   * String Parameter 1: "contoso_productselector"  (your Custom Page logical name)
-   */
-  function openDialogFromRibbon(
-    primaryControl,
-    customPageName,
-    customData,
-    onResponse
-  ) {
-    if (!customPageName) {
-      throw new Error(
-        "customPageName is required. Pass it as second parameter to openDialogFromRibbon."
-      );
-    }
-
-    openDialog({
-      formContext: primaryControl,
-      customPageName: customPageName,
-      title: "Custom Page Dialog",
-      customData: customData || {},
-      targetOrigin: window.location.origin,
-      onResponse:
-        onResponse ||
-        function (payload, context) {
-          console.log("[PowerDialog] Received:", payload);
-          console.log("[PowerDialog] Context:", context);
-        },
-    });
-  }
-
   // Public API
   PowerDialog.openDialog = openDialog;
-  PowerDialog.openDialogFromRibbon = openDialogFromRibbon;
 })(PowerDialog);
