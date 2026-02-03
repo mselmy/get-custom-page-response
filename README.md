@@ -70,7 +70,7 @@ A Custom Page dialog that:
 
 ---
 
-## 📄 Step 2: Add PowerDialog.js as Web Resource
+## 📄 Step 2: Add PowerDialog.js as Web Resource (already included in the pre-built solution)
 
 1. **Copy the file:**
    - Navigate to `modeldriven/lib/PowerDialog.js`
@@ -151,18 +151,17 @@ A Custom Page dialog that:
        d: If(
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
-         Blank(),
-       ),
+         Blank()
+       )
      },
      If(
        IsBlank(d),
        "Loading...",
-       "You can select up to " & Text(d.maxItems) & " items",
-     ),
-   );
+       "You can select up to " & Text(d.maxItems) & " items"
+     )
+   )
    ```
-
-````
+   
   Or use it in galleries, forms, etc.:
  ```javascript
  // Example: Filter gallery based on received data
@@ -236,7 +235,29 @@ A Custom Page dialog that:
 This web resource defines the function called from your ribbon button.
 
 1. **Create file:** `RibbonCommands.js`
+   This table shows the object's parameters (options) you can pass to PowerDialog.openDialog(options);
 
+   #### Parameters
+   
+   | Parameter      | Type     | Required | Default       | Description                                                 |
+   | -------------- | -------- | -------- | ------------- | ----------------------------------------------------------- |
+   | customPageName | string   | ✅ Yes   | -             | Custom Page logical name                                    |
+   | customData     | object   | No       | undefined     | Any JSON object to pass to Custom Page                      |
+   | onResponse     | function | No       | console.log   | Callback: `function(payload, context) { }` (see below)      |
+   | targetOrigin   | string   | No       | (same origin) | Security: validate message origin                           |
+   | title          | string   | No       | "Custom Page" | Dialog title bar text                            |
+   | formContext    | object   | No       | undefined     | Primary control to auto-fill entityName/recordId |
+   | entityName     | string   | No       | (auto)        | Entity logical name to pass to Custom Page       |
+   | recordId       | string   | No       | (auto)        | Record GUID to pass to Custom Page               |
+   | width          | number   | No       | 80            | Dialog width value                               |
+   | widthUnit      | string   | No       | "%"           | Width unit: "%" or "px"                          |
+   | height         | number   | No       | 80            | Dialog height value                              |
+   | heightUnit     | string   | No       | "%"           | Height unit: "%" or "px"                         |
+   | position       | number   | No       | 1             | 1 = center, 2 = side panel                       |
+   | target         | number   | No       | 2             | 1 = new window, 2 = dialog (modal)               |
+   | correlationId  | string   | No       | Date.now()    | Unique ID for tracking (advanced)                |
+
+   #### Example
    ```javascript
    // RibbonCommands.js - Ribbon button handlers
 
@@ -329,7 +350,7 @@ This web resource defines the function called from your ribbon button.
    })();
    ```
 
-2. **Upload as Web Resource:**
+3. **Upload as Web Resource:**
    - Go to **Power Apps** → **Solutions** → Your solution
    - Click **New** → **More** → **Web resource**
    - **Name:** `contoso_RibbonCommands.js`
