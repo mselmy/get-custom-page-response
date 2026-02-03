@@ -133,14 +133,14 @@ A Custom Page dialog that:
 
    Click on `BridgeControl` → **Advanced** → Properties:
 
-| Property     | Value                                           |
-| ------------ | ----------------------------------------------- |
-| payloadJson  | `JSON(varPayload, JSONFormat.IgnoreBinaryData)` |
-| sendSignal   | `varSendSignal`                                 |
-| targetOrigin | _leave blank or set to your org URL_            |
-| debug        | `false`                                         |
+   | Property     | Value                                           |
+   | ------------ | ----------------------------------------------- |
+   | payloadJson  | `JSON(varPayload, JSONFormat.IgnoreBinaryData)` |
+   | sendSignal   | `varSendSignal`                                 |
+   | targetOrigin | _leave blank or set to your org URL_            |
+   | debug        | `false`                                         |
 
-5. **Use the received data:**
+6. **Use the received data:**
 
    Use the `With()` function to safely access data from the model-driven app:
 
@@ -162,20 +162,20 @@ A Custom Page dialog that:
    )
    ```
    
-  Or use it in galleries, forms, etc.:
- ```javascript
- // Example: Filter gallery based on received data
- With(
-   {
-     d: If(
-       !IsBlank(BridgeControl.receivedData),
-       ParseJSON(BridgeControl.receivedData),
-       Blank()
-     )
-   },
-   If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
- )
-````
+   Or use it in galleries, forms, etc.:
+   ```javascript
+    // Example: Filter gallery based on received data
+    With(
+      {
+        d: If(
+          !IsBlank(BridgeControl.receivedData),
+          ParseJSON(BridgeControl.receivedData),
+          Blank()
+        )
+      },
+      If(!IsBlank(d), Filter(Products, (Category = Text(d.filters.category))))
+    )
+   ```
 
 6. **Create Submit Button:**
 
@@ -441,11 +441,11 @@ If you don't need a ribbon button, call directly from form events:
        d: If(
          !IsBlank(BridgeControl.receivedData),
          ParseJSON(BridgeControl.receivedData),
-         Blank(),
-       ),
+         Blank()
+       )
      },
-     If(IsBlank(d), "Loading...", Text(d.yourProperty)),
-   );
+     If(IsBlank(d), "Loading...", Text(d.yourProperty))
+   )
    ```
 3. Enable debug mode: `BridgeControl.debug = true`
 
